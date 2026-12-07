@@ -86,6 +86,27 @@ export type RequestAction = 'topics' | 'cut' | 'learn' | 'short' | 'scan';
  * via the `definition` "RequestStatus".
  */
 export type RequestStatus = 'queued' | 'running' | 'done' | 'error';
+/**
+ * 依頼をどこから出したか。viewer：ビューア（Firestore）／studio：movie-editer-studio（serve の POST /api/jobs）／cli：コマンド
+ *
+ * This interface was referenced by `MovieEditerSchema`'s JSON-Schema
+ * via the `definition` "RequestOrigin".
+ */
+export type RequestOrigin = 'viewer' | 'studio' | 'cli';
+/**
+ * GET /api/jobs の返事（新しい順）
+ *
+ * This interface was referenced by `MovieEditerSchema`'s JSON-Schema
+ * via the `definition` "JobItems".
+ */
+export type JobItems = JobItem[];
+/**
+ * GET /api/v/<動画名>/topics の返事（ID の順）
+ *
+ * This interface was referenced by `MovieEditerSchema`'s JSON-Schema
+ * via the `definition` "TopicItems".
+ */
+export type TopicItems = TopicItem[];
 
 /**
  * movie-editer（パイプライン）と movie-editer-viewer（ビューア）がやりとりするデータの形。Firestore のドキュメントと、その中の data（JSON 文字列）の中身。時刻は特に書かなければ元動画の秒
@@ -771,7 +792,7 @@ export interface SourceItem {
   learned?: number;
 }
 /**
- * Firestore の requests/{id}。ビューアが queued で書き、movie-editer の watch（shorts/remote.py）が状態を書き戻す。created は Firestore の Timestamp なので JSON では形を決めない
+ * Firestore の requests/{id}。ビューア（と、studio の依頼を serve が origin: studio で）が queued で書き、movie-editer の watch（shorts/remote.py）が状態を書き戻す。created は Firestore の Timestamp なので JSON では形を決めない
  *
  * This interface was referenced by `MovieEditerSchema`'s JSON-Schema
  * via the `definition` "RequestDoc".
@@ -805,4 +826,80 @@ export interface RequestDoc {
    */
   log?: string;
   error?: string;
+  /**
+   * 無ければ viewer
+   */
+  origin?: 'viewer' | 'studio' | 'cli';
+}
+/**
+ * serve の API（GET /api/jobs・POST /api/jobs）が返す依頼 1 件（movie-editer の shorts/jobs.py の Job）。RequestDoc から Firestore の Timestamp と by を除き、id と created（ISO 8601）を持つ
+ *
+ * This interface was referenced by `MovieEditerSchema`'s JSON-Schema
+ * via the `definition` "JobItem".
+ */
+export interface JobItem {
+  /**
+   * 依頼の ID（ビューアから来たものは Firestore のドキュメントの ID）
+   */
+  id: string;
+  origin: RequestOrigin;
+  action: RequestAction;
+  /**
+   * SourceItem.rel（scan は空）
+   */
+  video: string;
+  /**
+   * cut・learn・short のトピック ID
+   */
+  topics?: number[];
+  status: RequestStatus;
+  created: IsoTime;
+  started?: IsoTime;
+  finished?: IsoTime;
+  step?: string;
+  /**
+   * Claude Code の報告
+   */
+  log?: string;
+  error?: string;
+}
+/**
+ * serve の API（GET /api/v/<動画名>/topics）が返すトピック 1 件。topics.yaml の 1 件（Topic）と topic_XX/ の状態
+ *
+ * This interface was referenced by `MovieEditerSchema`'s JSON-Schema
+ * via the `definition` "TopicItem".
+ */
+export interface TopicItem {
+  id: number;
+  /**
+   * 元動画の秒
+   */
+  start: number;
+  title: string;
+  summary: string;
+  points: string[];
+  /**
+   * カットがある（topic_XX/cut.json）
+   */
+  cut: boolean;
+  /**
+   * edit.json の版（無ければ null）
+   */
+  revision: number | null;
+  /**
+   * edit.json の版を作ったもの（無ければ null）
+   */
+  by: EditBy | null;
+  /**
+   * edit.json の版の段階（無ければ null）
+   */
+  step: EditStep | null;
+  /**
+   * ショートを作った（topic_XX/memo.json）
+   */
+  short: boolean;
+  /**
+   * 微調整を学習した（topic_XX/learn.json）
+   */
+  learned: boolean;
 }

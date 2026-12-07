@@ -1,0 +1,33 @@
+[
+  {
+    "id": 1,
+    "start": 0.0,
+    "title": "オープニング（待機画面・挨拶）",
+    "summary": "挨拶と今日の予定",
+    "points": [
+      "今日はホラーゲーム"
+    ],
+    "cut": false,
+    "revision": null,
+    "by": null,
+    "step": null,
+    "short": false,
+    "learned": false
+  },
+  {
+    "id": 2,
+    "start": 372.4,
+    "title": "ホラーゲーム開始",
+    "summary": "最初の部屋で叫ぶ",
+    "points": [
+      "ドアの音で叫ぶ",
+      "自分でツッコむ"
+    ],
+    "cut": true,
+    "revision": 3,
+    "by": "human",
+    "step": "captions",
+    "short": true,
+    "learned": false
+  }
+]
