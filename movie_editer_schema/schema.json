@@ -658,7 +658,7 @@
       "enum": ["queued", "running", "done", "error"]
     },
     "RequestDoc": {
-      "description": "Firestore の requests/{id}。ビューアが queued で書き、movie-editer の watch（shorts/remote.py）が状態を書き戻す。created は Firestore の Timestamp なので JSON では形を決めない",
+      "description": "Firestore の requests/{id}。ビューア（と、studio の依頼を serve が origin: studio で）が queued で書き、movie-editer の watch（shorts/remote.py）が状態を書き戻す。created は Firestore の Timestamp なので JSON では形を決めない",
       "type": "object",
       "properties": {
         "action": { "$ref": "#/definitions/RequestAction" },
@@ -671,10 +671,65 @@
         "finished": { "$ref": "#/definitions/IsoTime" },
         "step": { "type": "string" },
         "log": { "description": "Claude Code の報告", "type": "string" },
-        "error": { "type": "string" }
+        "error": { "type": "string" },
+        "origin": { "description": "無ければ viewer", "$ref": "#/definitions/RequestOrigin" }
       },
       "required": ["action", "video", "status", "created", "by"],
       "additionalProperties": false
+    },
+    "RequestOrigin": {
+      "description": "依頼をどこから出したか。viewer：ビューア（Firestore）／studio：movie-editer-studio（serve の POST /api/jobs）／cli：コマンド",
+      "type": "string",
+      "enum": ["viewer", "studio", "cli"]
+    },
+    "JobItem": {
+      "description": "serve の API（GET /api/jobs・POST /api/jobs）が返す依頼 1 件（movie-editer の shorts/jobs.py の Job）。RequestDoc から Firestore の Timestamp と by を除き、id と created（ISO 8601）を持つ",
+      "type": "object",
+      "properties": {
+        "id": { "description": "依頼の ID（ビューアから来たものは Firestore のドキュメントの ID）", "type": "string" },
+        "origin": { "$ref": "#/definitions/RequestOrigin" },
+        "action": { "$ref": "#/definitions/RequestAction" },
+        "video": { "description": "SourceItem.rel（scan は空）", "type": "string" },
+        "topics": { "description": "cut・learn・short のトピック ID", "type": "array", "items": { "type": "integer" } },
+        "status": { "$ref": "#/definitions/RequestStatus" },
+        "created": { "$ref": "#/definitions/IsoTime" },
+        "started": { "$ref": "#/definitions/IsoTime" },
+        "finished": { "$ref": "#/definitions/IsoTime" },
+        "step": { "type": "string" },
+        "log": { "description": "Claude Code の報告", "type": "string" },
+        "error": { "type": "string" }
+      },
+      "required": ["id", "origin", "action", "video", "status", "created"],
+      "additionalProperties": false
+    },
+    "JobItems": {
+      "description": "GET /api/jobs の返事（新しい順）",
+      "type": "array",
+      "items": { "$ref": "#/definitions/JobItem" }
+    },
+    "TopicItem": {
+      "description": "serve の API（GET /api/v/<動画名>/topics）が返すトピック 1 件。topics.yaml の 1 件（Topic）と topic_XX/ の状態",
+      "type": "object",
+      "properties": {
+        "id": { "type": "integer" },
+        "start": { "description": "元動画の秒", "type": "number" },
+        "title": { "type": "string" },
+        "summary": { "type": "string" },
+        "points": { "type": "array", "items": { "type": "string" } },
+        "cut": { "description": "カットがある（topic_XX/cut.json）", "type": "boolean" },
+        "revision": { "description": "edit.json の版（無ければ null）", "type": ["integer", "null"] },
+        "by": { "description": "edit.json の版を作ったもの（無ければ null）", "anyOf": [{ "$ref": "#/definitions/EditBy" }, { "type": "null" }] },
+        "step": { "description": "edit.json の版の段階（無ければ null）", "anyOf": [{ "$ref": "#/definitions/EditStep" }, { "type": "null" }] },
+        "short": { "description": "ショートを作った（topic_XX/memo.json）", "type": "boolean" },
+        "learned": { "description": "微調整を学習した（topic_XX/learn.json）", "type": "boolean" }
+      },
+      "required": ["id", "start", "title", "summary", "points", "cut", "revision", "by", "step", "short", "learned"],
+      "additionalProperties": false
+    },
+    "TopicItems": {
+      "description": "GET /api/v/<動画名>/topics の返事（ID の順）",
+      "type": "array",
+      "items": { "$ref": "#/definitions/TopicItem" }
     }
   }
 }

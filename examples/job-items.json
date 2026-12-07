@@ -1,0 +1,28 @@
+[
+  {
+    "id": "a1b2c3d4e5f6a7b8c9d0",
+    "origin": "studio",
+    "action": "cut",
+    "video": "2026-10/20261017.mp4",
+    "topics": [
+      2,
+      5
+    ],
+    "status": "running",
+    "created": "2026-10-18T11:00:00+00:00",
+    "started": "2026-10-18T11:00:02+00:00",
+    "step": "Claude Code（/cut）"
+  },
+  {
+    "id": "Xyz09ViewerDocId",
+    "origin": "viewer",
+    "action": "topics",
+    "video": "2026-10/20261017.mp4",
+    "status": "done",
+    "created": "2026-10-18T10:00:00+00:00",
+    "started": "2026-10-18T10:00:01+00:00",
+    "finished": "2026-10-18T10:12:00+00:00",
+    "step": "",
+    "log": "トピックを 12 件作りました"
+  }
+]

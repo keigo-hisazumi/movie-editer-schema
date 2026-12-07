@@ -20,6 +20,8 @@ EXAMPLES = {
     "request-doc": "RequestDoc",
     "learning-doc": "LearningDoc",
     "edit-doc": "EditDoc",
+    "job-items": "JobItems",
+    "topic-items": "TopicItems",
 }
 
 
@@ -91,3 +93,19 @@ def test_versions_agree():
     py = re.search(r'^version = "([^"]+)"', (ROOT / "pyproject.toml").read_text(encoding="utf-8"), re.M).group(1)
     assert pkg == py
     assert pkg.split(".")[0] == str(mes.SCHEMA_VERSION)
+
+
+def test_request_origin():
+    r = copy.deepcopy(example("request-doc"))
+    r["origin"] = "studio"
+    mes.validate("RequestDoc", r)
+    r["origin"] = "phone"
+    with pytest.raises(ValidationError):
+        mes.validate("RequestDoc", r)
+
+
+def test_job_item_needs_iso_created():
+    j = copy.deepcopy(example("job-items")[0])
+    del j["created"]
+    with pytest.raises(ValidationError):
+        mes.validate("JobItem", j)

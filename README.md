@@ -21,7 +21,9 @@ movie-editer（VTuber 配信の録画から縦型ショートの下書きを作�
 | `VideoDoc`・`VideoData` | `videos/{動画名}`（`data` は `VideoData` の JSON 文字列） | movie-editer の `publish` |
 | `SourcesDoc`・`SourceItems` | `sources/all`（`data` は `SourceItem[]` の JSON 文字列） | movie-editer の `watch`・`publish` |
 | `LearningDoc` | `sources/learning` | movie-editer の `publish` |
-| `RequestDoc` | `requests/{id}` | ビューア（依頼）と movie-editer の `watch`（状態） |
+| `RequestDoc` | `requests/{id}` | ビューア・studio の依頼を受けた serve（依頼。`origin`）と movie-editer の `watch`（状態） |
+| `JobItem`・`JobItems` | （serve の `GET`・`POST /api/jobs`） | movie-editer の `serve`（studio が読む） |
+| `TopicItem`・`TopicItems` | （serve の `GET /api/v/<動画名>/topics`） | movie-editer の `serve`（studio が読む） |
 
 ## 使い方
 
