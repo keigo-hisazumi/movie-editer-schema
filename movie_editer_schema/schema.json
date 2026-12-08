@@ -478,6 +478,21 @@
             "required": ["start", "end", "name", "track", "scale", "pos"]
           }
         },
+        "templates": {
+          "description": "グラフィックのテンプレート（.aegraphic・.mogrt。コメント風の枠など。.prproj。前の版には無い）",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "start": { "type": "number" },
+              "end": { "type": "number" },
+              "said": { "type": "string" },
+              "name": { "type": "string" },
+              "track": { "type": "integer" }
+            },
+            "required": ["start", "end", "name", "track"]
+          }
+        },
         "se": {
           "type": "array",
           "items": {

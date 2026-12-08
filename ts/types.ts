@@ -692,6 +692,16 @@ export interface Finish {
     effects?: FinishEffects;
     transitions?: FinishTransitions;
   }[];
+  /**
+   * グラフィックのテンプレート（.aegraphic・.mogrt。コメント風の枠など。.prproj。前の版には無い）
+   */
+  templates?: {
+    start: number;
+    end: number;
+    said?: string;
+    name: string;
+    track: number;
+  }[];
   se: {
     start: number;
     end: number;
