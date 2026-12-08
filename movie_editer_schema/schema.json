@@ -247,6 +247,25 @@
       "required": ["adjusted_xml", "adjusted_mtime", "cut", "adjusted", "head", "tail", "removed_sec", "added_sec", "counts", "changes", "made"]
     },
 
+    "FinishEffects": {
+      "description": "クリップに付けたエフェクトの表示名（ウィグル・波形ワープなど。モーション・不透明度・テキストは除く。.prproj。前の版には無い）",
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "FinishTransitions": {
+      "description": "クリップの頭（in：登場）・終わり（out：退場）に付けたトランジション（スプリングモーション・ポップなど。.prproj。前の版には無い）",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "at": { "enum": ["in", "out"] },
+          "name": { "type": "string" }
+        },
+        "required": ["at", "name"],
+        "additionalProperties": false
+      }
+    },
+
     "Finish": {
       "description": "人が仕上げたショートの作り（movie-editer の shorts/finish.py。learn.json の finish）。Premiere のプロジェクト（.prproj）か FCP7 XML（Filmora・Premiere の書き出し）から読む。時刻はショートの秒",
       "type": "object",
@@ -310,7 +329,8 @@
               "start": { "type": "number" },
               "end": { "type": "number" },
               "src": { "type": "string" },
-              "said": { "type": "string" }
+              "said": { "type": "string" },
+              "hook": { "description": "冒頭に出した、元動画でほかのクリップより後の所（締めのセリフの先出し。前の版には無い）", "type": "boolean" }
             },
             "required": ["start", "end", "src", "said"]
           }
@@ -411,9 +431,31 @@
               "text": { "type": "string" },
               "track": { "type": "integer" },
               "over_caption": { "type": "boolean" },
-              "font": { "type": ["string", "null"] }
+              "font": { "type": ["string", "null"] },
+              "fonts": { "description": "使っているフォントの並び（.prproj。前の版には無い）", "type": "array", "items": { "type": "string" } },
+              "style": { "description": "スタイル名（.prproj。強調・黄金・大森字幕など。名前を付けていないものは「テキストスタイル」。前の版には無い）", "type": ["string", "null"] },
+              "pos": { "description": "位置（出力の px。.prproj）", "anyOf": [{ "$ref": "#/definitions/Point" }, { "type": "null" }] },
+              "scale": { "description": "スケール（%。.prproj）", "type": ["number", "null"] },
+              "opacity": { "description": "不透明度（%。.prproj）", "type": ["number", "null"] },
+              "effects": { "$ref": "#/definitions/FinishEffects" },
+              "transitions": { "$ref": "#/definitions/FinishTransitions" }
             },
             "required": ["start", "end", "text", "track", "over_caption"]
+          }
+        },
+        "emphasis_styles": {
+          "description": "強調の文字のスタイルごとの数・フォント・エフェクト・登場と退場の動き（.prproj。前の版には無い）",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "style": { "type": ["string", "null"] },
+              "count": { "type": "integer" },
+              "fonts": { "type": "array", "items": { "type": "string" } },
+              "effects": { "type": "array", "items": { "type": "string" } },
+              "transitions": { "type": "array", "items": { "type": "string" } }
+            },
+            "required": ["style", "count", "fonts", "effects", "transitions"]
           }
         },
         "images": {
@@ -427,7 +469,9 @@
               "name": { "type": "string" },
               "track": { "type": "integer" },
               "scale": { "type": ["number", "null"] },
-              "pos": { "anyOf": [{ "$ref": "#/definitions/Point" }, { "type": "null" }] }
+              "pos": { "anyOf": [{ "$ref": "#/definitions/Point" }, { "type": "null" }] },
+              "effects": { "$ref": "#/definitions/FinishEffects" },
+              "transitions": { "$ref": "#/definitions/FinishTransitions" }
             },
             "required": ["start", "end", "name", "track", "scale", "pos"]
           }

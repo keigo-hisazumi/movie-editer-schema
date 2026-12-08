@@ -54,6 +54,23 @@ export type Point = [number, number];
  */
 export type Pause = [Hms, number];
 /**
+ * クリップに付けたエフェクトの表示名（ウィグル・波形ワープなど。モーション・不透明度・テキストは除く。.prproj。前の版には無い）
+ *
+ * This interface was referenced by `MovieEditerSchema`'s JSON-Schema
+ * via the `definition` "FinishEffects".
+ */
+export type FinishEffects = string[];
+/**
+ * クリップの頭（in：登場）・終わり（out：退場）に付けたトランジション（スプリングモーション・ポップなど。.prproj。前の版には無い）
+ *
+ * This interface was referenced by `MovieEditerSchema`'s JSON-Schema
+ * via the `definition` "FinishTransitions".
+ */
+export type FinishTransitions = {
+  at: 'in' | 'out';
+  name: string;
+}[];
+/**
  * ai：AI の下書き／human：人の手直し
  *
  * This interface was referenced by `MovieEditerSchema`'s JSON-Schema
@@ -538,6 +555,10 @@ export interface Finish {
     end: number;
     src: string;
     said: string;
+    /**
+     * 冒頭に出した、元動画でほかのクリップより後の所（締めのセリフの先出し。前の版には無い）
+     */
+    hook?: boolean;
   }[];
   /**
    * 元動画のクリップが無い所と、そこに出ている文字
@@ -619,6 +640,38 @@ export interface Finish {
     track: number;
     over_caption: boolean;
     font?: string | null;
+    /**
+     * 使っているフォントの並び（.prproj。前の版には無い）
+     */
+    fonts?: string[];
+    /**
+     * スタイル名（.prproj。強調・黄金・大森字幕など。名前を付けていないものは「テキストスタイル」。前の版には無い）
+     */
+    style?: string | null;
+    /**
+     * 位置（出力の px。.prproj）
+     */
+    pos?: Point | null;
+    /**
+     * スケール（%。.prproj）
+     */
+    scale?: number | null;
+    /**
+     * 不透明度（%。.prproj）
+     */
+    opacity?: number | null;
+    effects?: FinishEffects;
+    transitions?: FinishTransitions;
+  }[];
+  /**
+   * 強調の文字のスタイルごとの数・フォント・エフェクト・登場と退場の動き（.prproj。前の版には無い）
+   */
+  emphasis_styles?: {
+    style: string | null;
+    count: number;
+    fonts: string[];
+    effects: string[];
+    transitions: string[];
   }[];
   images: {
     start: number;
@@ -628,6 +681,8 @@ export interface Finish {
     track: number;
     scale: number | null;
     pos: Point | null;
+    effects?: FinishEffects;
+    transitions?: FinishTransitions;
   }[];
   se: {
     start: number;
