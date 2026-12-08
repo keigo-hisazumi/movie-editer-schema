@@ -437,6 +437,7 @@
               "pos": { "description": "位置（出力の px。.prproj）", "anyOf": [{ "$ref": "#/definitions/Point" }, { "type": "null" }] },
               "scale": { "description": "スケール（%。.prproj）", "type": ["number", "null"] },
               "opacity": { "description": "不透明度（%。.prproj）", "type": ["number", "null"] },
+              "as_caption": { "description": "字幕と同じスタイル・フォントのまま（字幕からグラフィックに変え、位置・大きさだけ変えたもの。.prproj）", "type": "boolean" },
               "effects": { "$ref": "#/definitions/FinishEffects" },
               "transitions": { "$ref": "#/definitions/FinishTransitions" }
             },
@@ -453,7 +454,8 @@
               "count": { "type": "integer" },
               "fonts": { "type": "array", "items": { "type": "string" } },
               "effects": { "type": "array", "items": { "type": "string" } },
-              "transitions": { "type": "array", "items": { "type": "string" } }
+              "transitions": { "type": "array", "items": { "type": "string" } },
+              "texts": { "description": "そのスタイルで出した文字", "type": "array", "items": { "type": "string" } }
             },
             "required": ["style", "count", "fonts", "effects", "transitions"]
           }

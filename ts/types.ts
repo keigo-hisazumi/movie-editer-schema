@@ -660,6 +660,10 @@ export interface Finish {
      * 不透明度（%。.prproj）
      */
     opacity?: number | null;
+    /**
+     * 字幕と同じスタイル・フォントのまま（字幕からグラフィックに変え、位置・大きさだけ変えたもの。.prproj）
+     */
+    as_caption?: boolean;
     effects?: FinishEffects;
     transitions?: FinishTransitions;
   }[];
@@ -672,6 +676,10 @@ export interface Finish {
     fonts: string[];
     effects: string[];
     transitions: string[];
+    /**
+     * そのスタイルで出した文字
+     */
+    texts?: string[];
   }[];
   images: {
     start: number;
