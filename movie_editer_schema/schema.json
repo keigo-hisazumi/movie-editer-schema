@@ -267,7 +267,7 @@
     },
 
     "Finish": {
-      "description": "人が仕上げたショートの作り（movie-editer の shorts/finish.py。learn.json の finish）。Premiere のプロジェクト（.prproj）か FCP7 XML（Filmora・Premiere の書き出し）から読む。時刻はショートの秒",
+      "description": "人が仕上げたショートの作り（movie-editer の shorts/finish.py。learn.json の finish）。Premiere のプロジェクト（.prproj）から読む（読めないときは Premiere から書き出した FCP7 XML）。時刻はショートの秒",
       "type": "object",
       "properties": {
         "xml": { "description": "読んだファイル（XML か .prproj）の名前", "type": "string" },
