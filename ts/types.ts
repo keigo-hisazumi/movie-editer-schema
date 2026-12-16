@@ -490,7 +490,7 @@ export interface LearnChange {
   in_gap?: string;
 }
 /**
- * 人が仕上げたショートの作り（movie-editer の shorts/finish.py。learn.json の finish）。Premiere のプロジェクト（.prproj）か FCP7 XML（Filmora・Premiere の書き出し）から読む。時刻はショートの秒
+ * 人が仕上げたショートの作り（movie-editer の shorts/finish.py。learn.json の finish）。Premiere のプロジェクト（.prproj）から読む（読めないときは Premiere から書き出した FCP7 XML）。時刻はショートの秒
  *
  * This interface was referenced by `MovieEditerSchema`'s JSON-Schema
  * via the `definition` "Finish".
