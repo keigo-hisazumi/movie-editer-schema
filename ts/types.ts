@@ -242,6 +242,10 @@ export interface CutSpec {
   summary: string;
   reason: string;
   drop: SecRange[];
+  /**
+   * ショートの頭に置く締めのセリフ（元の場所からは外す。無ければ null。前の版には無い）
+   */
+  hook?: SecRange | null;
   bgm: string | null;
   bgm_offset: number;
   bgm_db?: number | null;
@@ -346,6 +350,10 @@ export interface CutMemo {
    */
   cuts: HmsRange[];
   drop: HmsRange[];
+  /**
+   * ショートの頭に置いた締めのセリフ（残す区間に合わせたもの。cuts の先頭と同じ。置かなければ空。前の版には無い）
+   */
+  hook?: HmsRange[];
   files: FileDesc[];
   made: IsoTime;
 }
