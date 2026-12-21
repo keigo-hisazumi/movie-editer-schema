@@ -790,10 +790,18 @@ export interface EditDoc {
    * 残す区間（元動画のフレーム番号）。並び順がショートの順
    */
   keeps: FrameRange[];
+  hook?: FrameRange1;
   /**
    * 字幕（元動画のフレーム番号。ショートの時刻順）
    */
   captions: EditCaption[];
+}
+/**
+ * フレームの区間。start を含み end を含まない（fps は EditDoc.fps）
+ */
+export interface FrameRange1 {
+  start: number;
+  end: number;
 }
 /**
  * Firestore の sources/learning（出力フォルダ直下の学び。movie-editer の shorts/publish.py の publish_learning）
