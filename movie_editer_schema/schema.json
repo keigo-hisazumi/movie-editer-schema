@@ -657,6 +657,7 @@
         "made": { "$ref": "#/definitions/IsoTime" },
         "note": { "description": "直したことのメモ（任意）", "type": "string" },
         "keeps": { "description": "残す区間（元動画のフレーム番号）。並び順がショートの順", "type": "array", "items": { "$ref": "#/definitions/FrameRange" } },
+        "hook": { "description": "ショートの頭に移す一言（任意。元動画のフレーム番号。人が studio の「冒頭に置く」で選ぶ）。ショートを作るとき、keeps からこの範囲を外して頭に置き、元の場所では流さない。keeps の並びは元の順のまま。keeps の外なら使わない", "$ref": "#/definitions/FrameRange" },
         "captions": { "description": "字幕（元動画のフレーム番号。ショートの時刻順）", "type": "array", "items": { "$ref": "#/definitions/EditCaption" } }
       },
       "required": ["format", "video", "topic", "fps", "revision", "by", "step", "made", "keeps", "captions"],
