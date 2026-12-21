@@ -16,4 +16,4 @@ movie-editer（パイプライン、private）・movie-editer-viewer（ビュー
 ## 版
 - 形式の版（`SCHEMA_VERSION`、Firestore のドキュメントの `schema`）は、ビューアが読めなくなる変更（フィールドを消す・名前や型を変える）のときだけ上げる。フィールドを足すだけなら上げない（`additionalProperties: false` の所はここで足す）
 - パッケージの版（`package.json`・`pyproject.toml`）の major は `SCHEMA_VERSION` と同じにする。そろっていなければテストが落ちる
-- 使う側は git のタグ（`v2.0.0` など）で版を決めて入れる。形を変えたら schema → movie-editer → viewer の順に上げる
+- 使う側は、この PR をマージした main のコミット（マージコミットの SHA）で版を決めて入れる（`@<SHA>`・`#<SHA>`）。タグは付けない（2026-12-21 から。AI の作業環境からはタグを push できないため）。前に付けたタグ（`v2.4.0` まで）はそのまま残す。どの版かはコミットメッセージと `package.json`・`pyproject.toml` の版で分かるようにする。形を変えたら schema → movie-editer → viewer・studio の順に上げる
