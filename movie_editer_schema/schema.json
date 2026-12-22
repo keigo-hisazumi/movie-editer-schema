@@ -711,9 +711,9 @@
     },
 
     "RequestAction": {
-      "description": "topics：トピックだけ／cut：選んだトピックのカット／learn：微調整した XML とカットの違いを学ぶ／short：微調整した XML からショート（いまはボタンを出していない）／scan：一覧を送り直すだけ",
+      "description": "topics：トピックだけ／cut：選んだトピックのカット／learn：微調整した XML とカットの違いを学ぶ／short：微調整した XML からショート（いまはボタンを出していない）／scan：一覧を送り直すだけ／voice：声の処理（voice-adjuster）を作り直す（いまは studio だけ）",
       "type": "string",
-      "enum": ["topics", "cut", "learn", "short", "scan"]
+      "enum": ["topics", "cut", "learn", "short", "scan", "voice"]
     },
     "RequestStatus": {
       "type": "string",

@@ -92,12 +92,12 @@ export type EditStep = 'draft' | 'cut' | 'captions';
  */
 export type SourceItems = SourceItem[];
 /**
- * topics：トピックだけ／cut：選んだトピックのカット／learn：微調整した XML とカットの違いを学ぶ／short：微調整した XML からショート（いまはボタンを出していない）／scan：一覧を送り直すだけ
+ * topics：トピックだけ／cut：選んだトピックのカット／learn：微調整した XML とカットの違いを学ぶ／short：微調整した XML からショート（いまはボタンを出していない）／scan：一覧を送り直すだけ／voice：声の処理（voice-adjuster）を作り直す（いまは studio だけ）
  *
  * This interface was referenced by `MovieEditerSchema`'s JSON-Schema
  * via the `definition` "RequestAction".
  */
-export type RequestAction = 'topics' | 'cut' | 'learn' | 'short' | 'scan';
+export type RequestAction = 'topics' | 'cut' | 'learn' | 'short' | 'scan' | 'voice';
 /**
  * This interface was referenced by `MovieEditerSchema`'s JSON-Schema
  * via the `definition` "RequestStatus".
