@@ -22,6 +22,7 @@ EXAMPLES = {
     "edit-doc": "EditDoc",
     "job-items": "JobItems",
     "topic-items": "TopicItems",
+    "serve-status": "ServeStatus",
 }
 
 
@@ -109,3 +110,18 @@ def test_job_item_needs_iso_created():
     del j["created"]
     with pytest.raises(ValidationError):
         mes.validate("JobItem", j)
+
+
+def test_serve_status_of_old_serve():
+    """API 3 で足した項目は、前の serve には無い（studio は無くても読める）。"""
+    s = copy.deepcopy(example("serve-status"))
+    for k in ("host", "schema", "storage", "restart"):
+        del s[k]
+    assert mes.errors("ServeStatus", s) == []
+
+
+def test_serve_status_rejects_secret():
+    """合言葉などを状態に混ぜたら気付けるように、知らないフィールドは通さない。"""
+    s = copy.deepcopy(example("serve-status"))
+    s["update_key"] = "x"
+    assert any("update_key" in e for e in mes.errors("ServeStatus", s))

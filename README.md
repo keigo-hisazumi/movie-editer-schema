@@ -24,6 +24,7 @@ movie-editer（VTuber 配信の録画から縦型ショートの下書きを作�
 | `RequestDoc` | `requests/{id}` | ビューア・studio の依頼を受けた serve（依頼。`origin`）と movie-editer の `watch`（状態） |
 | `JobItem`・`JobItems` | （serve の `GET`・`POST /api/jobs`） | movie-editer の `serve`（studio が読む） |
 | `TopicItem`・`TopicItems` | （serve の `GET /api/v/<動画名>/topics`） | movie-editer の `serve`（studio が読む） |
+| `ServeStatus` | （serve の `GET /api/status`） | movie-editer の `serve`（studio が本体の様子を見る） |
 
 ## 使い方
 
