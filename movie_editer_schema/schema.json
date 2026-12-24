@@ -792,6 +792,66 @@
       "description": "GET /api/v/<動画名>/topics の返事（ID の順）",
       "type": "array",
       "items": { "$ref": "#/definitions/TopicItem" }
+    },
+    "WatchStatus": {
+      "description": "ビューアの依頼の待ち受け（movie-editer の shorts/remote.py の Watcher）の様子",
+      "type": "object",
+      "properties": {
+        "enabled": { "description": "待ち受けを動かしている（--watch で起動し、鍵と元動画のフォルダが設定されている）", "type": "boolean" },
+        "connected": { "description": "Firestore につながっている", "type": "boolean" },
+        "reason": { "description": "動かしていない・つながらない理由（無ければ空）", "type": "string" },
+        "last_scan": { "description": "最後に元動画の一覧を送った時刻（まだなら null）", "anyOf": [{ "$ref": "#/definitions/IsoTime" }, { "type": "null" }] }
+      },
+      "required": ["enabled", "connected", "reason", "last_scan"],
+      "additionalProperties": false
+    },
+    "JobsSummary": {
+      "description": "依頼の列の要約",
+      "type": "object",
+      "properties": {
+        "running": { "description": "処理中の依頼（無ければ null）", "anyOf": [{ "$ref": "#/definitions/JobItem" }, { "type": "null" }] },
+        "queued": { "description": "待っている依頼の数", "type": "integer", "minimum": 0 },
+        "last": { "description": "最後に終わった依頼（log は入れない。無ければ null）", "anyOf": [{ "$ref": "#/definitions/JobItem" }, { "type": "null" }] }
+      },
+      "required": ["running", "queued", "last"],
+      "additionalProperties": false
+    },
+    "StorageStatus": {
+      "description": "元動画と出力フォルダのある外付けのドライブが、本体から使えるか",
+      "type": "object",
+      "properties": {
+        "ok": { "description": "使える（外付けのドライブを使わない設定でも true）", "type": "boolean" },
+        "missing": { "description": "つながっていないドライブの名前（/Volumes/<名前>）", "type": "array", "items": { "type": "string" } },
+        "error": { "description": "つながっているのに読めない理由（macOS の許可など。無ければ空）", "type": "string" }
+      },
+      "required": ["ok", "missing", "error"],
+      "additionalProperties": false
+    },
+    "ServeStatus": {
+      "description": "serve の API（GET /api/status）の返事（movie-editer の shorts/service.py）。studio が本体の様子を見る。host・schema・storage・restart は API 3 から（前の serve には無い）",
+      "type": "object",
+      "properties": {
+        "api": { "description": "serve の API の版（API を変えたら上がる。データの形式の版の schema とは別）", "type": "integer", "minimum": 0 },
+        "commit": { "description": "起動したときの movie-editer の git のコミット（読めなければ空）", "type": "string" },
+        "outdated": { "description": "いまのコミットと違う（git pull の後に起動し直していない）", "type": "boolean" },
+        "started": { "$ref": "#/definitions/IsoTime" },
+        "service": { "description": "常駐として起動された（環境変数 SHORTS_SERVICE=1）", "type": "boolean" },
+        "watch": { "$ref": "#/definitions/WatchStatus" },
+        "jobs": { "$ref": "#/definitions/JobsSummary" },
+        "notify": {
+          "description": "serve が、動いている Mac に依頼の通知を自分で出すか（done：終わったとき、error：失敗したとき）",
+          "type": "object",
+          "properties": { "done": { "type": "boolean" }, "error": { "type": "boolean" } },
+          "required": ["done", "error"],
+          "additionalProperties": false
+        },
+        "host": { "description": "本体が動いているマシンの名前（<名前>.local の <名前>）", "type": "string" },
+        "schema": { "description": "本体のデータの形式の版（SCHEMA_VERSION）", "type": "integer", "minimum": 1 },
+        "storage": { "$ref": "#/definitions/StorageStatus" },
+        "restart": { "description": "POST /api/service/restart で起動し直せる（常駐として起動され、合言葉が作ってある）", "type": "boolean" }
+      },
+      "required": ["api", "commit", "outdated", "started", "service", "watch", "jobs", "notify"],
+      "additionalProperties": false
     }
   }
 }

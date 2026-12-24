@@ -984,3 +984,114 @@ export interface TopicItem {
    */
   learned: boolean;
 }
+/**
+ * ビューアの依頼の待ち受け（movie-editer の shorts/remote.py の Watcher）の様子
+ *
+ * This interface was referenced by `MovieEditerSchema`'s JSON-Schema
+ * via the `definition` "WatchStatus".
+ */
+export interface WatchStatus {
+  /**
+   * 待ち受けを動かしている（--watch で起動し、鍵と元動画のフォルダが設定されている）
+   */
+  enabled: boolean;
+  /**
+   * Firestore につながっている
+   */
+  connected: boolean;
+  /**
+   * 動かしていない・つながらない理由（無ければ空）
+   */
+  reason: string;
+  /**
+   * 最後に元動画の一覧を送った時刻（まだなら null）
+   */
+  last_scan: IsoTime | null;
+}
+/**
+ * 依頼の列の要約
+ *
+ * This interface was referenced by `MovieEditerSchema`'s JSON-Schema
+ * via the `definition` "JobsSummary".
+ */
+export interface JobsSummary {
+  /**
+   * 処理中の依頼（無ければ null）
+   */
+  running: JobItem | null;
+  /**
+   * 待っている依頼の数
+   */
+  queued: number;
+  /**
+   * 最後に終わった依頼（log は入れない。無ければ null）
+   */
+  last: JobItem | null;
+}
+/**
+ * 元動画と出力フォルダのある外付けのドライブが、本体から使えるか
+ *
+ * This interface was referenced by `MovieEditerSchema`'s JSON-Schema
+ * via the `definition` "StorageStatus".
+ */
+export interface StorageStatus {
+  /**
+   * 使える（外付けのドライブを使わない設定でも true）
+   */
+  ok: boolean;
+  /**
+   * つながっていないドライブの名前（/Volumes/<名前>）
+   */
+  missing: string[];
+  /**
+   * つながっているのに読めない理由（macOS の許可など。無ければ空）
+   */
+  error: string;
+}
+/**
+ * serve の API（GET /api/status）の返事（movie-editer の shorts/service.py）。studio が本体の様子を見る。host・schema・storage・restart は API 3 から（前の serve には無い）
+ *
+ * This interface was referenced by `MovieEditerSchema`'s JSON-Schema
+ * via the `definition` "ServeStatus".
+ */
+export interface ServeStatus {
+  /**
+   * serve の API の版（API を変えたら上がる。データの形式の版の schema とは別）
+   */
+  api: number;
+  /**
+   * 起動したときの movie-editer の git のコミット（読めなければ空）
+   */
+  commit: string;
+  /**
+   * いまのコミットと違う（git pull の後に起動し直していない）
+   */
+  outdated: boolean;
+  started: IsoTime;
+  /**
+   * 常駐として起動された（環境変数 SHORTS_SERVICE=1）
+   */
+  service: boolean;
+  watch: WatchStatus;
+  jobs: JobsSummary;
+  /**
+   * serve が、動いている Mac に依頼の通知を自分で出すか（done：終わったとき、error：失敗したとき）
+   */
+  notify: {
+    done: boolean;
+    error: boolean;
+  };
+  /**
+   * 本体が動いているマシンの名前（<名前>.local の <名前>）
+   */
+  host?: string;
+  /**
+   * 本体のデータの形式の版（SCHEMA_VERSION）
+   */
+  schema?: number;
+  storage?: StorageStatus;
+  /**
+   * POST /api/service/restart で起動し直せる（常駐として起動され、合言葉が作ってある）
+   */
+  restart?: boolean;
+}
