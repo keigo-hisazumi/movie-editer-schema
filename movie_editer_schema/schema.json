@@ -878,7 +878,7 @@
         "required": { "description": "必須か（必須が ok でなければ本体は依頼を処理できない）", "type": "boolean" },
         "detail": { "type": "string" },
         "fix": {
-          "description": "直し方（kind：auto＝setup で直せる・pick＝ファイルやフォルダを選んで setup config に渡す・manual＝手でやる。ほかに setup・arg・help など）。無ければ null",
+          "description": "直し方（kind：auto＝setup で直せる・pick_folder・pick_file＝フォルダ・ファイルを選んで setup config の arg に渡す・manual＝手でやる（help））。無ければ null",
           "type": ["object", "null"]
         },
         "waiting": { "description": "外付けのドライブを待っている（足りないことにはしない）", "type": "boolean" }

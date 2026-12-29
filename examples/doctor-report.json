@@ -5,7 +5,7 @@
   "ok": true,
   "items": [
     { "id": "venv", "title": "仮想環境（.venv）", "status": "ok", "required": true, "detail": "Python 3.12.8", "fix": { "kind": "auto", "setup": "venv" } },
-    { "id": "video_dir", "title": "元動画のフォルダ（video_dir）", "status": "ok", "required": true, "detail": "/Volumes/RAID1_4TB/02_映像/03_配信録画", "fix": { "kind": "pick", "setup": "config", "arg": "--video-dir", "pick": "folder" } },
+    { "id": "video_dir", "title": "元動画のフォルダ（video_dir）", "status": "ok", "required": true, "detail": "/Volumes/RAID1_4TB/02_映像/03_配信録画", "fix": { "kind": "pick_folder", "setup": "config", "arg": "--video-dir" } },
     { "id": "update", "title": "更新（git pull）", "status": "warn", "required": false, "detail": "新しいものがあります: movie-editer（2 件）", "fix": { "kind": "auto", "setup": "update" } }
   ],
   "error": ""

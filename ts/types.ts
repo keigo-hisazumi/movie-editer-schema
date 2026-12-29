@@ -1155,7 +1155,7 @@ export interface DoctorItem {
   required: boolean;
   detail: string;
   /**
-   * 直し方（kind：auto＝setup で直せる・pick＝ファイルやフォルダを選んで setup config に渡す・manual＝手でやる。ほかに setup・arg・help など）。無ければ null
+   * 直し方（kind：auto＝setup で直せる・pick_folder・pick_file＝フォルダ・ファイルを選んで setup config の arg に渡す・manual＝手でやる（help））。無ければ null
    */
   fix?: {} | null;
   /**
