@@ -1,0 +1,12 @@
+{
+  "task": {
+    "id": "3f2a9c1b7d",
+    "item": "update",
+    "status": "done",
+    "lines": ["▶ movie-editer を pull します", "Fast-forward", "setup update が終わりました"],
+    "message": "setup update が終わりました",
+    "started": "2026-12-30T09:05:00+00:00",
+    "finished": "2026-12-30T09:05:40+00:00",
+    "restart": true
+  }
+}

@@ -828,7 +828,7 @@
       "additionalProperties": false
     },
     "ServeStatus": {
-      "description": "serve の API（GET /api/status）の返事（movie-editer の shorts/service.py）。studio が本体の様子を見る。host・schema・storage・restart は API 3 から（前の serve には無い）",
+      "description": "serve の API（GET /api/status）の返事（movie-editer の shorts/service.py）。studio が本体の様子を見る。host・schema・storage・restart は API 3 から、awake・upkeep は API 4 から（前の serve には無い）",
       "type": "object",
       "properties": {
         "api": { "description": "serve の API の版（API を変えたら上がる。データの形式の版の schema とは別）", "type": "integer", "minimum": 0 },
@@ -848,9 +848,79 @@
         "host": { "description": "本体が動いているマシンの名前（<名前>.local の <名前>）", "type": "string" },
         "schema": { "description": "本体のデータの形式の版（SCHEMA_VERSION）", "type": "integer", "minimum": 1 },
         "storage": { "$ref": "#/definitions/StorageStatus" },
-        "restart": { "description": "POST /api/service/restart で起動し直せる（常駐として起動され、合言葉が作ってある）", "type": "boolean" }
+        "restart": { "description": "POST /api/service/restart で起動し直せる（常駐として起動され、合言葉が作ってある）", "type": "boolean" },
+        "awake": { "description": "常駐の serve が Mac のスリープ（画面は除く）を止めている（caffeinate。Mac 以外・常駐でない・設定で止めていれば false）", "type": "boolean" },
+        "upkeep": { "$ref": "#/definitions/UpkeepSummary" }
       },
       "required": ["api", "commit", "outdated", "started", "service", "watch", "jobs", "notify"],
+      "additionalProperties": false
+    },
+    "UpkeepSummary": {
+      "description": "ServeStatus.upkeep：本体が自分でする環境の確かめと準備（shorts/upkeep.py）の要約。studio のホームが知らせを出すのに使う",
+      "type": "object",
+      "properties": {
+        "ok": { "description": "最後の確かめで必須の項目がすべて OK か（まだ確かめていなければ null）", "type": ["boolean", "null"] },
+        "update": { "description": "movie-editer などに更新がある（doctor の update の項目が warn で、直し方が setup update）", "type": "boolean" },
+        "checking": { "description": "いま確かめている", "type": "boolean" },
+        "setup": { "description": "いま動いている準備（shorts setup の項目名。無ければ null）", "type": ["string", "null"] }
+      },
+      "required": ["ok", "update", "checking", "setup"],
+      "additionalProperties": false
+    },
+    "DoctorStatus": { "description": "doctor の項目の結果", "type": "string", "enum": ["ok", "missing", "warn", "error", "skip"] },
+    "DoctorItem": {
+      "description": "doctor（movie-editer の shorts doctor --json）の 1 項目",
+      "type": "object",
+      "properties": {
+        "id": { "description": "項目の名前（venv・ffmpeg・video_dir・update など）", "type": "string" },
+        "title": { "type": "string" },
+        "status": { "$ref": "#/definitions/DoctorStatus" },
+        "required": { "description": "必須か（必須が ok でなければ本体は依頼を処理できない）", "type": "boolean" },
+        "detail": { "type": "string" },
+        "fix": {
+          "description": "直し方（kind：auto＝setup で直せる・pick＝ファイルやフォルダを選んで setup config に渡す・manual＝手でやる。ほかに setup・arg・help など）。無ければ null",
+          "type": ["object", "null"]
+        },
+        "waiting": { "description": "外付けのドライブを待っている（足りないことにはしない）", "type": "boolean" }
+      },
+      "required": ["id", "title", "status", "required", "detail"]
+    },
+    "DoctorReport": {
+      "description": "本体の環境の確かめの結果（GET・POST /api/service/doctor の返事。movie-editer の shorts/upkeep.py）。本体が起動したときと 1 日 1 回、自分で確かめる",
+      "type": "object",
+      "properties": {
+        "checked": { "description": "最後に確かめ終えた時刻（まだなら null）", "anyOf": [{ "$ref": "#/definitions/IsoTime" }, { "type": "null" }] },
+        "quick": { "description": "ネットワークを使う確認（Firestore・git fetch）を飛ばした結果か", "type": "boolean" },
+        "checking": { "description": "いま確かめている", "type": "boolean" },
+        "ok": { "description": "必須の項目がすべて OK か（まだ確かめていなければ null）", "type": ["boolean", "null"] },
+        "items": { "type": "array", "items": { "$ref": "#/definitions/DoctorItem" } },
+        "error": { "description": "確かめ自体ができなかった理由（無ければ空）", "type": "string" }
+      },
+      "required": ["checked", "quick", "checking", "ok", "items", "error"],
+      "additionalProperties": false
+    },
+    "SetupTaskStatus": { "type": "string", "enum": ["running", "done", "error"] },
+    "SetupTask": {
+      "description": "本体が自分で動かす準備（shorts setup <項目>）。POST /api/service/setup の返事と、GET /api/service/setup の task",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "item": { "description": "setup の項目（venv・voice・premiere・config・update）", "type": "string" },
+        "status": { "$ref": "#/definitions/SetupTaskStatus" },
+        "lines": { "description": "進み具合の文（新しいものが後。長ければ前を捨てる）", "type": "array", "items": { "type": "string" } },
+        "message": { "description": "終わったときの文（成功・失敗の理由）", "type": "string" },
+        "started": { "$ref": "#/definitions/IsoTime" },
+        "finished": { "anyOf": [{ "$ref": "#/definitions/IsoTime" }, { "type": "null" }] },
+        "restart": { "description": "終わった後に本体が起動し直す（新しいコード・設定にするため）", "type": "boolean" }
+      },
+      "required": ["id", "item", "status", "lines", "message", "started", "finished", "restart"],
+      "additionalProperties": false
+    },
+    "SetupState": {
+      "description": "GET /api/service/setup の返事：いま・最後の準備（まだ無ければ task は null）",
+      "type": "object",
+      "properties": { "task": { "anyOf": [{ "$ref": "#/definitions/SetupTask" }, { "type": "null" }] } },
+      "required": ["task"],
       "additionalProperties": false
     }
   }
