@@ -23,6 +23,8 @@ EXAMPLES = {
     "job-items": "JobItems",
     "topic-items": "TopicItems",
     "serve-status": "ServeStatus",
+    "doctor-report": "DoctorReport",
+    "setup-state": "SetupState",
 }
 
 
@@ -115,7 +117,7 @@ def test_job_item_needs_iso_created():
 def test_serve_status_of_old_serve():
     """API 3 で足した項目は、前の serve には無い（studio は無くても読める）。"""
     s = copy.deepcopy(example("serve-status"))
-    for k in ("host", "schema", "storage", "restart"):
+    for k in ("host", "schema", "storage", "restart", "awake", "upkeep"):
         del s[k]
     assert mes.errors("ServeStatus", s) == []
 
@@ -125,3 +127,16 @@ def test_serve_status_rejects_secret():
     s = copy.deepcopy(example("serve-status"))
     s["update_key"] = "x"
     assert any("update_key" in e for e in mes.errors("ServeStatus", s))
+
+
+def test_doctor_report_before_first_check():
+    """本体が起動した直後は、まだ確かめ終えていない（checked・ok が null）。"""
+    r = {"checked": None, "quick": True, "checking": True, "ok": None, "items": [], "error": ""}
+    assert mes.errors("DoctorReport", r) == []
+
+
+def test_setup_state_rejects_unknown_status():
+    s = copy.deepcopy(example("setup-state"))
+    s["task"]["status"] = "queued"
+    assert mes.errors("SetupState", s) != []
+    assert mes.errors("SetupState", {"task": None}) == []

@@ -124,6 +124,18 @@ export type JobItems = JobItem[];
  * via the `definition` "TopicItems".
  */
 export type TopicItems = TopicItem[];
+/**
+ * doctor の項目の結果
+ *
+ * This interface was referenced by `MovieEditerSchema`'s JSON-Schema
+ * via the `definition` "DoctorStatus".
+ */
+export type DoctorStatus = 'ok' | 'missing' | 'warn' | 'error' | 'skip';
+/**
+ * This interface was referenced by `MovieEditerSchema`'s JSON-Schema
+ * via the `definition` "SetupTaskStatus".
+ */
+export type SetupTaskStatus = 'running' | 'done' | 'error';
 
 /**
  * movie-editer（パイプライン）と movie-editer-viewer（ビューア）がやりとりするデータの形。Firestore のドキュメントと、その中の data（JSON 文字列）の中身。時刻は特に書かなければ元動画の秒
@@ -1049,7 +1061,7 @@ export interface StorageStatus {
   error: string;
 }
 /**
- * serve の API（GET /api/status）の返事（movie-editer の shorts/service.py）。studio が本体の様子を見る。host・schema・storage・restart は API 3 から（前の serve には無い）
+ * serve の API（GET /api/status）の返事（movie-editer の shorts/service.py）。studio が本体の様子を見る。host・schema・storage・restart は API 3 から、awake・upkeep は API 4 から（前の serve には無い）
  *
  * This interface was referenced by `MovieEditerSchema`'s JSON-Schema
  * via the `definition` "ServeStatus".
@@ -1094,4 +1106,126 @@ export interface ServeStatus {
    * POST /api/service/restart で起動し直せる（常駐として起動され、合言葉が作ってある）
    */
   restart?: boolean;
+  /**
+   * 常駐の serve が Mac のスリープ（画面は除く）を止めている（caffeinate。Mac 以外・常駐でない・設定で止めていれば false）
+   */
+  awake?: boolean;
+  upkeep?: UpkeepSummary;
+}
+/**
+ * ServeStatus.upkeep：本体が自分でする環境の確かめと準備（shorts/upkeep.py）の要約。studio のホームが知らせを出すのに使う
+ *
+ * This interface was referenced by `MovieEditerSchema`'s JSON-Schema
+ * via the `definition` "UpkeepSummary".
+ */
+export interface UpkeepSummary {
+  /**
+   * 最後の確かめで必須の項目がすべて OK か（まだ確かめていなければ null）
+   */
+  ok: boolean | null;
+  /**
+   * movie-editer などに更新がある（doctor の update の項目が warn で、直し方が setup update）
+   */
+  update: boolean;
+  /**
+   * いま確かめている
+   */
+  checking: boolean;
+  /**
+   * いま動いている準備（shorts setup の項目名。無ければ null）
+   */
+  setup: string | null;
+}
+/**
+ * doctor（movie-editer の shorts doctor --json）の 1 項目
+ *
+ * This interface was referenced by `MovieEditerSchema`'s JSON-Schema
+ * via the `definition` "DoctorItem".
+ */
+export interface DoctorItem {
+  /**
+   * 項目の名前（venv・ffmpeg・video_dir・update など）
+   */
+  id: string;
+  title: string;
+  status: DoctorStatus;
+  /**
+   * 必須か（必須が ok でなければ本体は依頼を処理できない）
+   */
+  required: boolean;
+  detail: string;
+  /**
+   * 直し方（kind：auto＝setup で直せる・pick_folder・pick_file＝フォルダ・ファイルを選んで setup config の arg に渡す・manual＝手でやる（help））。無ければ null
+   */
+  fix?: {} | null;
+  /**
+   * 外付けのドライブを待っている（足りないことにはしない）
+   */
+  waiting?: boolean;
+}
+/**
+ * 本体の環境の確かめの結果（GET・POST /api/service/doctor の返事。movie-editer の shorts/upkeep.py）。本体が起動したときと 1 日 1 回、自分で確かめる
+ *
+ * This interface was referenced by `MovieEditerSchema`'s JSON-Schema
+ * via the `definition` "DoctorReport".
+ */
+export interface DoctorReport {
+  /**
+   * 最後に確かめ終えた時刻（まだなら null）
+   */
+  checked: IsoTime | null;
+  /**
+   * ネットワークを使う確認（Firestore・git fetch）を飛ばした結果か
+   */
+  quick: boolean;
+  /**
+   * いま確かめている
+   */
+  checking: boolean;
+  /**
+   * 必須の項目がすべて OK か（まだ確かめていなければ null）
+   */
+  ok: boolean | null;
+  items: DoctorItem[];
+  /**
+   * 確かめ自体ができなかった理由（無ければ空）
+   */
+  error: string;
+}
+/**
+ * 本体が自分で動かす準備（shorts setup <項目>）。POST /api/service/setup の返事と、GET /api/service/setup の task
+ *
+ * This interface was referenced by `MovieEditerSchema`'s JSON-Schema
+ * via the `definition` "SetupTask".
+ */
+export interface SetupTask {
+  id: string;
+  /**
+   * setup の項目（venv・voice・premiere・config・update）
+   */
+  item: string;
+  status: SetupTaskStatus;
+  /**
+   * 進み具合の文（新しいものが後。長ければ前を捨てる）
+   */
+  lines: string[];
+  /**
+   * 終わったときの文（成功・失敗の理由）
+   */
+  message: string;
+  started: IsoTime;
+  finished: IsoTime | null;
+  /**
+   * 終わった後に本体が起動し直す（新しいコード・設定にするため）
+   */
+  restart: boolean;
+}
+/**
+ * GET /api/service/setup の返事：いま・最後の準備（まだ無ければ task は null）
+ *
+ * This interface was referenced by `MovieEditerSchema`'s JSON-Schema
+ * via the `definition` "SetupState".
+ */
+export interface SetupState {
+  task: SetupTask | null;
 }
