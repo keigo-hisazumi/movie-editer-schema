@@ -793,6 +793,36 @@
       "type": "array",
       "items": { "$ref": "#/definitions/TopicItem" }
     },
+    "TrashItem": {
+      "description": "出力フォルダの _ゴミ箱 にあるもの 1 つ（ME Hub の「削除」で移したカットの topic_XX/ など）。serve の GET /api/trash が返す（movie-editer の shorts/trash.py）",
+      "type": "object",
+      "properties": {
+        "id": { "description": "ゴミ箱の中の場所（<日時>/<元の場所>。POST /api/trash/restore に渡す）", "type": "string" },
+        "path": { "description": "元の場所（出力フォルダからの場所。例 20261017/topic_02）", "type": "string" },
+        "video": { "description": "動画名（元の場所の最初のフォルダ）", "type": "string" },
+        "topic": { "description": "トピック ID（topic_XX なら。ほかは null）", "type": ["integer", "null"] },
+        "title": { "description": "トピックの題（topics.yaml から。分からなければ空）", "type": "string" },
+        "moved": { "description": "ゴミ箱に移した時刻", "$ref": "#/definitions/IsoTime" },
+        "expires": { "description": "本体が消す時刻（移してから 30 日）", "$ref": "#/definitions/IsoTime" },
+        "conflict": { "description": "元の場所にもう同じ名前のものがある（戻せない。作り直したカットなど）", "type": "boolean" }
+      },
+      "required": ["id", "path", "video", "topic", "title", "moved", "expires", "conflict"],
+      "additionalProperties": false
+    },
+    "TrashItems": {
+      "description": "GET /api/trash の返事（新しく移した順）",
+      "type": "array",
+      "items": { "$ref": "#/definitions/TrashItem" }
+    },
+    "TrashRestore": {
+      "description": "POST /api/trash/restore の返事（{\"id\": TrashItem.id} を送ると元の場所に戻す）",
+      "type": "object",
+      "properties": {
+        "restored": { "description": "戻した元の場所（TrashItem.path）", "type": "string" }
+      },
+      "required": ["restored"],
+      "additionalProperties": false
+    },
     "WatchStatus": {
       "description": "ビューアの依頼の待ち受け（movie-editer の shorts/remote.py の Watcher）の様子",
       "type": "object",
