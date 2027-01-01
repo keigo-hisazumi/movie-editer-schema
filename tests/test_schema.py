@@ -25,6 +25,7 @@ EXAMPLES = {
     "serve-status": "ServeStatus",
     "doctor-report": "DoctorReport",
     "setup-state": "SetupState",
+    "trash-items": "TrashItems",
 }
 
 

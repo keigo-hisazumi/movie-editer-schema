@@ -26,6 +26,7 @@ movie-editer（VTuber 配信の録画から縦型ショートの下書きを作�
 | `TopicItem`・`TopicItems` | （serve の `GET /api/v/<動画名>/topics`） | movie-editer の `serve`（studio が読む） |
 | `ServeStatus` | （serve の `GET /api/status`） | movie-editer の `serve`（studio が本体の様子を見る） |
 | `DoctorReport`・`SetupState`・`SetupTask` | （serve の `GET`・`POST /api/service/doctor`・`/api/service/setup`） | movie-editer の `serve`（本体が自分で確かめ・準備する。studio のホームの「準備」が読む） |
+| `TrashItem`・`TrashItems`・`TrashRestore` | （serve の `GET /api/trash`・`POST /api/trash/restore`） | movie-editer の `serve`（ME Hub の「ゴミ箱」が読む・戻す） |
 
 ## 使い方
 

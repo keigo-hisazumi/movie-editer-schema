@@ -125,6 +125,13 @@ export type JobItems = JobItem[];
  */
 export type TopicItems = TopicItem[];
 /**
+ * GET /api/trash の返事（新しく移した順）
+ *
+ * This interface was referenced by `MovieEditerSchema`'s JSON-Schema
+ * via the `definition` "TrashItems".
+ */
+export type TrashItems = TrashItem[];
+/**
  * doctor の項目の結果
  *
  * This interface was referenced by `MovieEditerSchema`'s JSON-Schema
@@ -995,6 +1002,58 @@ export interface TopicItem {
    * 微調整を学習した（topic_XX/learn.json）
    */
   learned: boolean;
+}
+/**
+ * 出力フォルダの _ゴミ箱 にあるもの 1 つ（ME Hub の「削除」で移したカットの topic_XX/ など）。serve の GET /api/trash が返す（movie-editer の shorts/trash.py）
+ *
+ * This interface was referenced by `MovieEditerSchema`'s JSON-Schema
+ * via the `definition` "TrashItem".
+ */
+export interface TrashItem {
+  /**
+   * ゴミ箱の中の場所（<日時>/<元の場所>。POST /api/trash/restore に渡す）
+   */
+  id: string;
+  /**
+   * 元の場所（出力フォルダからの場所。例 20261017/topic_02）
+   */
+  path: string;
+  /**
+   * 動画名（元の場所の最初のフォルダ）
+   */
+  video: string;
+  /**
+   * トピック ID（topic_XX なら。ほかは null）
+   */
+  topic: number | null;
+  /**
+   * トピックの題（topics.yaml から。分からなければ空）
+   */
+  title: string;
+  /**
+   * 日時（ISO 8601）
+   */
+  moved: string;
+  /**
+   * 日時（ISO 8601）
+   */
+  expires: string;
+  /**
+   * 元の場所にもう同じ名前のものがある（戻せない。作り直したカットなど）
+   */
+  conflict: boolean;
+}
+/**
+ * POST /api/trash/restore の返事（{"id": TrashItem.id} を送ると元の場所に戻す）
+ *
+ * This interface was referenced by `MovieEditerSchema`'s JSON-Schema
+ * via the `definition` "TrashRestore".
+ */
+export interface TrashRestore {
+  /**
+   * 戻した元の場所（TrashItem.path）
+   */
+  restored: string;
 }
 /**
  * ビューアの依頼の待ち受け（movie-editer の shorts/remote.py の Watcher）の様子
