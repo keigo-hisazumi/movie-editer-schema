@@ -92,12 +92,12 @@ export type EditStep = 'draft' | 'cut' | 'captions';
  */
 export type SourceItems = SourceItem[];
 /**
- * topics：トピックだけ／cut：選んだトピックのカット／learn：微調整した XML とカットの違いを学ぶ／short：微調整した XML からショート（いまはボタンを出していない）／scan：一覧を送り直すだけ／voice：声の処理（voice-adjuster）を作り直す（いまは studio だけ）／delete：カット（topics の1つの topic_XX/）を出力フォルダの _ゴミ箱 に移す（ビューアの「削除」。Claude Code は使わない）／tidy：学び（cut_learning.md・short_learning.md）の棚卸しの案を出力フォルダの _棚卸し/案/ に作る（今のファイルは変えない。ME Hub の「棚卸し」。video は空）
+ * topics：トピックだけ／cut：選んだトピックのカット／learn：微調整した XML とカットの違いを学ぶ／short：微調整した XML からショート（いまはボタンを出していない）／scan：一覧を送り直すだけ／voice：声の処理（voice-adjuster）を作り直す（いまは studio だけ）／delete：カット（topics の1つの topic_XX/）を出力フォルダの _ゴミ箱 に移す（ビューアの「削除」。Claude Code は使わない）／tidy：学び（cut_learning.md・short_learning.md）の棚卸しの案を出力フォルダの _棚卸し/案/ に作る（今のファイルは変えない。ME Hub の「棚卸し」。video は空）／recut：カットを作り直す（topics の1つの topic_XX/ を delete と同じく _ゴミ箱 に移してから /cut。studio で直した版も一緒に移るので、字幕の下書きから新しく作り直す。動画一覧の「一覧を見る」の「作り直す」）
  *
  * This interface was referenced by `MovieEditerSchema`'s JSON-Schema
  * via the `definition` "RequestAction".
  */
-export type RequestAction = 'topics' | 'cut' | 'learn' | 'short' | 'scan' | 'voice' | 'delete' | 'tidy';
+export type RequestAction = 'topics' | 'cut' | 'learn' | 'short' | 'scan' | 'voice' | 'delete' | 'tidy' | 'recut';
 /**
  * This interface was referenced by `MovieEditerSchema`'s JSON-Schema
  * via the `definition` "RequestStatus".
@@ -1030,7 +1030,7 @@ export interface RequestDoc {
    */
   video: string;
   /**
-   * cut・learn・short のトピック ID
+   * cut・learn・short・delete・recut のトピック ID
    */
   topics?: number[];
   status: RequestStatus;
@@ -1075,7 +1075,7 @@ export interface JobItem {
    */
   video: string;
   /**
-   * cut・learn・short のトピック ID
+   * cut・learn・short・delete・recut のトピック ID
    */
   topics?: number[];
   status: RequestStatus;

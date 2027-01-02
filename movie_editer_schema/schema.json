@@ -783,9 +783,9 @@
     },
 
     "RequestAction": {
-      "description": "topics：トピックだけ／cut：選んだトピックのカット／learn：微調整した XML とカットの違いを学ぶ／short：微調整した XML からショート（いまはボタンを出していない）／scan：一覧を送り直すだけ／voice：声の処理（voice-adjuster）を作り直す（いまは studio だけ）／delete：カット（topics の1つの topic_XX/）を出力フォルダの _ゴミ箱 に移す（ビューアの「削除」。Claude Code は使わない）／tidy：学び（cut_learning.md・short_learning.md）の棚卸しの案を出力フォルダの _棚卸し/案/ に作る（今のファイルは変えない。ME Hub の「棚卸し」。video は空）",
+      "description": "topics：トピックだけ／cut：選んだトピックのカット／learn：微調整した XML とカットの違いを学ぶ／short：微調整した XML からショート（いまはボタンを出していない）／scan：一覧を送り直すだけ／voice：声の処理（voice-adjuster）を作り直す（いまは studio だけ）／delete：カット（topics の1つの topic_XX/）を出力フォルダの _ゴミ箱 に移す（ビューアの「削除」。Claude Code は使わない）／tidy：学び（cut_learning.md・short_learning.md）の棚卸しの案を出力フォルダの _棚卸し/案/ に作る（今のファイルは変えない。ME Hub の「棚卸し」。video は空）／recut：カットを作り直す（topics の1つの topic_XX/ を delete と同じく _ゴミ箱 に移してから /cut。studio で直した版も一緒に移るので、字幕の下書きから新しく作り直す。動画一覧の「一覧を見る」の「作り直す」）",
       "type": "string",
-      "enum": ["topics", "cut", "learn", "short", "scan", "voice", "delete", "tidy"]
+      "enum": ["topics", "cut", "learn", "short", "scan", "voice", "delete", "tidy", "recut"]
     },
     "RequestStatus": {
       "type": "string",
@@ -797,7 +797,7 @@
       "properties": {
         "action": { "$ref": "#/definitions/RequestAction" },
         "video": { "description": "SourceItem.rel（scan は空）", "type": "string" },
-        "topics": { "description": "cut・learn・short のトピック ID", "type": "array", "items": { "type": "integer" } },
+        "topics": { "description": "cut・learn・short・delete・recut のトピック ID", "type": "array", "items": { "type": "integer" } },
         "status": { "$ref": "#/definitions/RequestStatus" },
         "created": { "description": "Firestore の serverTimestamp()" },
         "by": { "description": "依頼したユーザーのメールアドレス", "type": "string" },
@@ -824,7 +824,7 @@
         "origin": { "$ref": "#/definitions/RequestOrigin" },
         "action": { "$ref": "#/definitions/RequestAction" },
         "video": { "description": "SourceItem.rel（scan は空）", "type": "string" },
-        "topics": { "description": "cut・learn・short のトピック ID", "type": "array", "items": { "type": "integer" } },
+        "topics": { "description": "cut・learn・short・delete・recut のトピック ID", "type": "array", "items": { "type": "integer" } },
         "status": { "$ref": "#/definitions/RequestStatus" },
         "created": { "$ref": "#/definitions/IsoTime" },
         "started": { "$ref": "#/definitions/IsoTime" },
