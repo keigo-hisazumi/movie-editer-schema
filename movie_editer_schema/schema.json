@@ -676,6 +676,77 @@
       "required": ["updated", "cut", "short"],
       "additionalProperties": false
     },
+    "TidyFile": {
+      "description": "学びのファイル 1 つの大きさ（movie-editer の shorts/tidy.py）",
+      "type": "object",
+      "properties": {
+        "key": { "description": "cut：cut_learning.md／short：short_learning.md", "type": "string", "enum": ["cut", "short"] },
+        "name": { "description": "ファイル名", "type": "string" },
+        "rules_bytes": { "description": "「事例」より前（/cut・/short が従う決め方）の大きさ（UTF-8 のバイト数）", "type": "integer", "minimum": 0 },
+        "total_bytes": { "description": "ファイル全体の大きさ", "type": "integer", "minimum": 0 },
+        "over": { "description": "rules_bytes が目安（TidySummary.limit_kb）を超えている", "type": "boolean" }
+      },
+      "required": ["key", "name", "rules_bytes", "total_bytes", "over"],
+      "additionalProperties": false
+    },
+    "TidySummary": {
+      "description": "学びの棚卸しの要約。serve の GET /api/learning/tidy が返し、ServeStatus.learning にも入る（ME Hub が札と通知を出すのに使う）",
+      "type": "object",
+      "properties": {
+        "limit_kb": { "description": "棚卸しを促す目安（「事例」より前の大きさ、KB。config の learning.tidy_kb）", "type": "number", "minimum": 0 },
+        "files": { "type": "array", "items": { "$ref": "#/definitions/TidyFile" } },
+        "due": { "description": "棚卸しを促す（どれかが目安を超え、案がまだ無く、見送ったときより大きくなった）", "type": "boolean" },
+        "draft": { "description": "棚卸しの案（出力フォルダの _棚卸し/案/）がある", "type": "boolean" },
+        "last": { "description": "最後に反映した時刻（まだなら null）", "anyOf": [{ "$ref": "#/definitions/IsoTime" }, { "type": "null" }] }
+      },
+      "required": ["limit_kb", "files", "due", "draft", "last"],
+      "additionalProperties": false
+    },
+    "TidyDraftFile": {
+      "description": "棚卸しの案の 1 つのファイル",
+      "type": "object",
+      "properties": {
+        "key": { "type": "string", "enum": ["cut", "short"] },
+        "name": { "type": "string" },
+        "current": { "description": "今のファイルの中身", "type": "string" },
+        "draft": { "description": "案の中身（反映するとこれに置き換わる）", "type": "string" },
+        "archive": { "description": "控えのファイル（<名前>_控え.md）に足す中身（/cut・/short は読まない。無ければ空）", "type": "string" }
+      },
+      "required": ["key", "name", "current", "draft", "archive"],
+      "additionalProperties": false
+    },
+    "TidyDraft": {
+      "description": "serve の GET /api/learning/tidy/draft の返事（案が無ければ 404）",
+      "type": "object",
+      "properties": {
+        "made": { "description": "案を作った時刻", "$ref": "#/definitions/IsoTime" },
+        "stale": { "description": "案を作った後に今のファイルが変わった（学習があった。反映できないので作り直す）", "type": "boolean" },
+        "summary": { "description": "何をまとめた・控えへ移した・消したかの一覧（Markdown。_棚卸し/案/変更点.md）", "type": "string" },
+        "files": { "type": "array", "items": { "$ref": "#/definitions/TidyDraftFile" } }
+      },
+      "required": ["made", "stale", "summary", "files"],
+      "additionalProperties": false
+    },
+    "TidyApplied": {
+      "description": "serve の POST /api/learning/tidy/apply の返事（案を今のファイルに反映し、前の版を _棚卸し/前の版/<日時>/ に残す）。案が古い・無ければ 409・404",
+      "type": "object",
+      "properties": {
+        "applied": { "description": "置き換えたファイル", "type": "array", "items": { "type": "string" } },
+        "backup": { "description": "前の版を残した場所（出力フォルダからの場所）", "type": "string" }
+      },
+      "required": ["applied", "backup"],
+      "additionalProperties": false
+    },
+    "LearningArchive": {
+      "description": "serve の GET /api/learning/archive の返事：控えのファイル（cut_learning_控え.md・short_learning_控え.md。棚卸しで移した古い事例。/cut・/short は読まない。Firestore には送らない）。無ければ空",
+      "type": "object",
+      "properties": {
+        "cut": { "type": "string" },
+        "short": { "type": "string" }
+      },
+      "required": ["cut", "short"],
+      "additionalProperties": false
+    },
 
     "SourcesDoc": {
       "description": "Firestore の sources/all（元動画の一覧。movie-editer の shorts/remote.py）",
@@ -712,9 +783,9 @@
     },
 
     "RequestAction": {
-      "description": "topics：トピックだけ／cut：選んだトピックのカット／learn：微調整した XML とカットの違いを学ぶ／short：微調整した XML からショート（いまはボタンを出していない）／scan：一覧を送り直すだけ／voice：声の処理（voice-adjuster）を作り直す（いまは studio だけ）／delete：カット（topics の1つの topic_XX/）を出力フォルダの _ゴミ箱 に移す（ビューアの「削除」。Claude Code は使わない）",
+      "description": "topics：トピックだけ／cut：選んだトピックのカット／learn：微調整した XML とカットの違いを学ぶ／short：微調整した XML からショート（いまはボタンを出していない）／scan：一覧を送り直すだけ／voice：声の処理（voice-adjuster）を作り直す（いまは studio だけ）／delete：カット（topics の1つの topic_XX/）を出力フォルダの _ゴミ箱 に移す（ビューアの「削除」。Claude Code は使わない）／tidy：学び（cut_learning.md・short_learning.md）の棚卸しの案を出力フォルダの _棚卸し/案/ に作る（今のファイルは変えない。ME Hub の「棚卸し」。video は空）",
       "type": "string",
-      "enum": ["topics", "cut", "learn", "short", "scan", "voice", "delete"]
+      "enum": ["topics", "cut", "learn", "short", "scan", "voice", "delete", "tidy"]
     },
     "RequestStatus": {
       "type": "string",
@@ -859,7 +930,7 @@
       "additionalProperties": false
     },
     "ServeStatus": {
-      "description": "serve の API（GET /api/status）の返事（movie-editer の shorts/service.py）。studio が本体の様子を見る。host・schema・storage・restart は API 3 から、awake・upkeep は API 4 から（前の serve には無い）",
+      "description": "serve の API（GET /api/status）の返事（movie-editer の shorts/service.py）。studio が本体の様子を見る。host・schema・storage・restart は API 3 から、awake・upkeep は API 4 から、learning は API 6 から（前の serve には無い）",
       "type": "object",
       "properties": {
         "api": { "description": "serve の API の版（API を変えたら上がる。データの形式の版の schema とは別）", "type": "integer", "minimum": 0 },
@@ -881,7 +952,8 @@
         "storage": { "$ref": "#/definitions/StorageStatus" },
         "restart": { "description": "POST /api/service/restart で起動し直せる（常駐として起動され、合言葉が作ってある）", "type": "boolean" },
         "awake": { "description": "常駐の serve が Mac のスリープ（画面は除く）を止めている（caffeinate。Mac 以外・常駐でない・設定で止めていれば false）", "type": "boolean" },
-        "upkeep": { "$ref": "#/definitions/UpkeepSummary" }
+        "upkeep": { "$ref": "#/definitions/UpkeepSummary" },
+        "learning": { "description": "学びの棚卸しの要約（API 6 から）", "$ref": "#/definitions/TidySummary" }
       },
       "required": ["api", "commit", "outdated", "started", "service", "watch", "jobs", "notify"],
       "additionalProperties": false

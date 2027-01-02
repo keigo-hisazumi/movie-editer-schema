@@ -92,12 +92,12 @@ export type EditStep = 'draft' | 'cut' | 'captions';
  */
 export type SourceItems = SourceItem[];
 /**
- * topics：トピックだけ／cut：選んだトピックのカット／learn：微調整した XML とカットの違いを学ぶ／short：微調整した XML からショート（いまはボタンを出していない）／scan：一覧を送り直すだけ／voice：声の処理（voice-adjuster）を作り直す（いまは studio だけ）／delete：カット（topics の1つの topic_XX/）を出力フォルダの _ゴミ箱 に移す（ビューアの「削除」。Claude Code は使わない）
+ * topics：トピックだけ／cut：選んだトピックのカット／learn：微調整した XML とカットの違いを学ぶ／short：微調整した XML からショート（いまはボタンを出していない）／scan：一覧を送り直すだけ／voice：声の処理（voice-adjuster）を作り直す（いまは studio だけ）／delete：カット（topics の1つの topic_XX/）を出力フォルダの _ゴミ箱 に移す（ビューアの「削除」。Claude Code は使わない）／tidy：学び（cut_learning.md・short_learning.md）の棚卸しの案を出力フォルダの _棚卸し/案/ に作る（今のファイルは変えない。ME Hub の「棚卸し」。video は空）
  *
  * This interface was referenced by `MovieEditerSchema`'s JSON-Schema
  * via the `definition` "RequestAction".
  */
-export type RequestAction = 'topics' | 'cut' | 'learn' | 'short' | 'scan' | 'voice' | 'delete';
+export type RequestAction = 'topics' | 'cut' | 'learn' | 'short' | 'scan' | 'voice' | 'delete' | 'tidy';
 /**
  * This interface was referenced by `MovieEditerSchema`'s JSON-Schema
  * via the `definition` "RequestStatus".
@@ -844,6 +844,128 @@ export interface LearningDoc {
   short: string;
 }
 /**
+ * 学びのファイル 1 つの大きさ（movie-editer の shorts/tidy.py）
+ *
+ * This interface was referenced by `MovieEditerSchema`'s JSON-Schema
+ * via the `definition` "TidyFile".
+ */
+export interface TidyFile {
+  /**
+   * cut：cut_learning.md／short：short_learning.md
+   */
+  key: 'cut' | 'short';
+  /**
+   * ファイル名
+   */
+  name: string;
+  /**
+   * 「事例」より前（/cut・/short が従う決め方）の大きさ（UTF-8 のバイト数）
+   */
+  rules_bytes: number;
+  /**
+   * ファイル全体の大きさ
+   */
+  total_bytes: number;
+  /**
+   * rules_bytes が目安（TidySummary.limit_kb）を超えている
+   */
+  over: boolean;
+}
+/**
+ * 学びの棚卸しの要約。serve の GET /api/learning/tidy が返し、ServeStatus.learning にも入る（ME Hub が札と通知を出すのに使う）
+ *
+ * This interface was referenced by `MovieEditerSchema`'s JSON-Schema
+ * via the `definition` "TidySummary".
+ */
+export interface TidySummary {
+  /**
+   * 棚卸しを促す目安（「事例」より前の大きさ、KB。config の learning.tidy_kb）
+   */
+  limit_kb: number;
+  files: TidyFile[];
+  /**
+   * 棚卸しを促す（どれかが目安を超え、案がまだ無く、見送ったときより大きくなった）
+   */
+  due: boolean;
+  /**
+   * 棚卸しの案（出力フォルダの _棚卸し/案/）がある
+   */
+  draft: boolean;
+  /**
+   * 最後に反映した時刻（まだなら null）
+   */
+  last: IsoTime | null;
+}
+/**
+ * 棚卸しの案の 1 つのファイル
+ *
+ * This interface was referenced by `MovieEditerSchema`'s JSON-Schema
+ * via the `definition` "TidyDraftFile".
+ */
+export interface TidyDraftFile {
+  key: 'cut' | 'short';
+  name: string;
+  /**
+   * 今のファイルの中身
+   */
+  current: string;
+  /**
+   * 案の中身（反映するとこれに置き換わる）
+   */
+  draft: string;
+  /**
+   * 控えのファイル（<名前>_控え.md）に足す中身（/cut・/short は読まない。無ければ空）
+   */
+  archive: string;
+}
+/**
+ * serve の GET /api/learning/tidy/draft の返事（案が無ければ 404）
+ *
+ * This interface was referenced by `MovieEditerSchema`'s JSON-Schema
+ * via the `definition` "TidyDraft".
+ */
+export interface TidyDraft {
+  /**
+   * 日時（ISO 8601）
+   */
+  made: string;
+  /**
+   * 案を作った後に今のファイルが変わった（学習があった。反映できないので作り直す）
+   */
+  stale: boolean;
+  /**
+   * 何をまとめた・控えへ移した・消したかの一覧（Markdown。_棚卸し/案/変更点.md）
+   */
+  summary: string;
+  files: TidyDraftFile[];
+}
+/**
+ * serve の POST /api/learning/tidy/apply の返事（案を今のファイルに反映し、前の版を _棚卸し/前の版/<日時>/ に残す）。案が古い・無ければ 409・404
+ *
+ * This interface was referenced by `MovieEditerSchema`'s JSON-Schema
+ * via the `definition` "TidyApplied".
+ */
+export interface TidyApplied {
+  /**
+   * 置き換えたファイル
+   */
+  applied: string[];
+  /**
+   * 前の版を残した場所（出力フォルダからの場所）
+   */
+  backup: string;
+}
+/**
+ * serve の GET /api/learning/archive の返事：控えのファイル（cut_learning_控え.md・short_learning_控え.md。棚卸しで移した古い事例。/cut・/short は読まない。Firestore には送らない）。無ければ空
+ *
+ * This interface was referenced by `MovieEditerSchema`'s JSON-Schema
+ * via the `definition` "LearningArchive".
+ */
+export interface LearningArchive {
+  cut: string;
+  short: string;
+}
+/**
  * Firestore の sources/all（元動画の一覧。movie-editer の shorts/remote.py）
  *
  * This interface was referenced by `MovieEditerSchema`'s JSON-Schema
@@ -1124,7 +1246,7 @@ export interface StorageStatus {
   error: string;
 }
 /**
- * serve の API（GET /api/status）の返事（movie-editer の shorts/service.py）。studio が本体の様子を見る。host・schema・storage・restart は API 3 から、awake・upkeep は API 4 から（前の serve には無い）
+ * serve の API（GET /api/status）の返事（movie-editer の shorts/service.py）。studio が本体の様子を見る。host・schema・storage・restart は API 3 から、awake・upkeep は API 4 から、learning は API 6 から（前の serve には無い）
  *
  * This interface was referenced by `MovieEditerSchema`'s JSON-Schema
  * via the `definition` "ServeStatus".
@@ -1174,6 +1296,7 @@ export interface ServeStatus {
    */
   awake?: boolean;
   upkeep?: UpkeepSummary;
+  learning?: TidySummary1;
 }
 /**
  * ServeStatus.upkeep：本体が自分でする環境の確かめと準備（shorts/upkeep.py）の要約。studio のホームが知らせを出すのに使う
@@ -1198,6 +1321,28 @@ export interface UpkeepSummary {
    * いま動いている準備（shorts setup の項目名。無ければ null）
    */
   setup: string | null;
+}
+/**
+ * 学びの棚卸しの要約（API 6 から）
+ */
+export interface TidySummary1 {
+  /**
+   * 棚卸しを促す目安（「事例」より前の大きさ、KB。config の learning.tidy_kb）
+   */
+  limit_kb: number;
+  files: TidyFile[];
+  /**
+   * 棚卸しを促す（どれかが目安を超え、案がまだ無く、見送ったときより大きくなった）
+   */
+  due: boolean;
+  /**
+   * 棚卸しの案（出力フォルダの _棚卸し/案/）がある
+   */
+  draft: boolean;
+  /**
+   * 最後に反映した時刻（まだなら null）
+   */
+  last: IsoTime | null;
 }
 /**
  * doctor（movie-editer の shorts doctor --json）の 1 項目

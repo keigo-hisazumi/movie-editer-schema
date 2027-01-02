@@ -1,5 +1,5 @@
 {
-  "api": 4,
+  "api": 6,
   "commit": "a1bb26a6f0c3d5e7b9a1c3e5f7092b4d6f8a0c2e",
   "outdated": false,
   "started": "2026-12-24T09:00:00+00:00",
@@ -27,5 +27,15 @@
   "storage": { "ok": true, "missing": [], "error": "" },
   "restart": true,
   "awake": true,
-  "upkeep": { "ok": true, "update": true, "checking": false, "setup": null }
+  "upkeep": { "ok": true, "update": true, "checking": false, "setup": null },
+  "learning": {
+    "limit_kb": 40,
+    "files": [
+      { "key": "cut", "name": "cut_learning.md", "rules_bytes": 121576, "total_bytes": 263750, "over": true },
+      { "key": "short", "name": "short_learning.md", "rules_bytes": 144194, "total_bytes": 280635, "over": true }
+    ],
+    "due": true,
+    "draft": false,
+    "last": null
+  }
 }
