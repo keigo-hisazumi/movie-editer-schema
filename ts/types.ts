@@ -92,12 +92,12 @@ export type EditStep = 'draft' | 'cut' | 'captions';
  */
 export type SourceItems = SourceItem[];
 /**
- * topics：トピックだけ／cut：選んだトピックのカット／learn：微調整した XML とカットの違いを学ぶ／short：微調整した XML からショート（いまはボタンを出していない）／scan：一覧を送り直すだけ／voice：声の処理（voice-adjuster）を作り直す（いまは studio だけ）
+ * topics：トピックだけ／cut：選んだトピックのカット／learn：微調整した XML とカットの違いを学ぶ／short：微調整した XML からショート（いまはボタンを出していない）／scan：一覧を送り直すだけ／voice：声の処理（voice-adjuster）を作り直す（いまは studio だけ）／delete：カット（topics の1つの topic_XX/）を出力フォルダの _ゴミ箱 に移す（ビューアの「削除」。Claude Code は使わない）
  *
  * This interface was referenced by `MovieEditerSchema`'s JSON-Schema
  * via the `definition` "RequestAction".
  */
-export type RequestAction = 'topics' | 'cut' | 'learn' | 'short' | 'scan' | 'voice';
+export type RequestAction = 'topics' | 'cut' | 'learn' | 'short' | 'scan' | 'voice' | 'delete';
 /**
  * This interface was referenced by `MovieEditerSchema`'s JSON-Schema
  * via the `definition` "RequestStatus".
@@ -337,6 +337,10 @@ export interface TopicCut {
    * lessons.yaml（まだなら null）
    */
   lessons?: Lessons | null;
+  /**
+   * edit.json の版（無ければ null。前の版の publish には無い）
+   */
+  revision?: number | null;
 }
 /**
  * topic_XX/cut.json（movie-editer の shorts/topiccut.py の make_cut）
